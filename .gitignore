@@ -1,0 +1,11 @@
+/Clash/
+/lab/idle-ios
+/lab/idle-mac
+/lab/control/testsrv
+/lab/overlay.json
+/lab/simid
+/lab/tmp*/
+*.log
+/new-samples.txt
+__pycache__/
+.DS_Store

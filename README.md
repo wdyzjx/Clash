@@ -2,6 +2,8 @@
 
 Standalone reproducer for [ProjectClash/Clash#23](https://github.com/ProjectClash/Clash/pull/23) at [114543b](https://github.com/ProjectClash/Clash/commit/114543b5bc9d7ee06438ab261f0e2213613f4a44). A Go overlay exposes the SDK sweep. The adapter and parser come from the PR.
 
+[Wake traces and reproduction steps](traces/README.md) cover the handshake retry and both UDP and DERP reply paths.
+
 ## Reproduce
 
 Tested on Apple Silicon with Go 1.27.1, Python 3, Xcode 27.3, iOS 26.5 Simulator and macOS `sandbox-exec`. Run from a fresh copy of this directory in a path without spaces. No device, signing or tailnet account is required.
@@ -30,7 +32,7 @@ Only setup requires downloads. The runner creates and deletes its own temporary 
 | B | Recreate | 32.30 | 5219.37 | 12/50 | 23.77 → 23.81 | 9 | 106 | 375 |
 | B | Warm | 1.33 | 1.79 | 0/50 | 22.88 → 23.97 | 9 | 210 | 4 |
 
-Each pair ran Recreate first and Warm second, with a fresh process per mode. After one warm-up, each mode opened 50 new TCP connections. A host process served testcontrol, DERP and STUN on loopback. The runner set `TS_DEBUG_ALWAYS_USE_DERP=true` and disabled port mapping. Each test used temporary identities and verified two registered nodes, a stable client IP and the expected stream counts.
+Each pair ran Recreate first and Warm second, with a fresh process per mode. After one warm-up, each mode opened 50 new TCP connections. A host process served testcontrol, DERP and STUN on loopback. The runner set `TS_DEBUG_ALWAYS_USE_DERP=true`, but the pinned [iOS stub](https://github.com/MetaCubeX/tailscale/blob/ff0ecd81818198276db45f60d6912b4ef518fac4/wgengine/magicsock/debugknobs_stubs.go#L15-L23) always returns false. Direct UDP remained available in both pairs. Each test used temporary identities and verified two registered nodes, a stable client IP and the expected stream counts.
 
 - **Recreate** used a 1 s idle timeout and 100 ms sweep. After closing TCP, the harness waited for control and relay counts to fall from two to one, then waited another 150 ms.
 - **Warm** omitted the timeout with the same sweep. After 1.1 s both counts had to remain at two. It then waited 150 ms.
